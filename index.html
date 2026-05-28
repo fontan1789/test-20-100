@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz SEF 2024 – Option C Expert</title>
+  <style>
+    :root{
+      --bg:#f3f7ff;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --primary:#2563eb;
+      --primary-dark:#1d4ed8;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --border:#dbe4f0;
+      --shadow:0 12px 30px rgba(15,23,42,.09);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:linear-gradient(180deg,#eef4ff 0%,#f8fbff 100%);
+      color:var(--text);
+    }
+    .app{
+      max-width:900px;
+      margin:0 auto;
+      padding:16px 14px 40px;
+    }
+    .hero,.panel{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+    }
+    .hero{
+      padding:18px;
+      margin-bottom:16px;
+    }
+    h1{
+      margin:0 0 8px;
+      font-size:clamp(1.4rem,3vw,2rem);
+      line-height:1.15;
+    }
+    .sub{
+      color:var(--muted);
+      line-height:1.5;
+      font-size:.98rem;
+    }
+    .panel{
+      padding:16px;
+    }
+    .top{
+      display:flex;
+      gap:10px;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .badge{
+      background:#eff6ff;
+      color:#1d4ed8;
+      border:1px solid #bfdbfe;
+      padding:8px 12px;
+      border-radius:999px;
+      font-weight:800;
+      font-size:.95rem;
+    }
+    .progress-wrap{
+      height:12px;
+      background:#e5edf8;
+      border-radius:999px;
+      overflow:hidden;
+      margin:10px 0 14px;
+    }
+    .progress{
+      width:0%;
+      height:100%;
+      background:linear-gradient(90deg,#2563eb,#60a5fa);
+      transition:width .2s ease;
+    }
+    .meta{
+      color:var(--muted);
+      font-size:.96rem;
+      margin-bottom:8px;
+    }
+    .theme{
+      background:#f8fbff;
+      border:1px solid #dbeafe;
+      border-radius:16px;
+      padding:10px 12px;
+      margin-bottom:12px;
+      font-size:.95rem;
+      color:#334155;
+      font-weight:700;
+    }
+    .question{
+      font-size:1.12rem;
+      font-weight:900;
+      line-height:1.4;
+      margin-bottom:14px;
+    }
+    .answers{
+      display:grid;
+      gap:10px;
+    }
+    .answer{
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      padding:14px;
+      border-radius:16px;
+      font-size:1rem;
+      font-weight:700;
+      text-align:left;
+      cursor:pointer;
+      transition:.15s;
+    }
+    .answer:hover{
+      transform:translateY(-1px);
+      border-color:#93c5fd;
+    }
+    .answer.correct{
+      background:#ecfdf5;
+      border-color:#86efac;
+      color:#166534;
+    }
+    .answer.wrong{
+      background:#fef2f2;
+      border-color:#fca5a5;
+      color:#991b1b;
+    }
+    .feedback{
+      margin-top:14px;
+      padding:14px;
+      border-radius:16px;
+      line-height:1.6;
+      display:none;
+    }
+    .feedback.show{display:block}
+    .feedback.ok{
+      background:#f0fdf4;
+      border:1px solid #bbf7d0;
+    }
+    .feedback.bad{
+      background:#fef2f2;
+      border:1px solid #fecaca;
+    }
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:18px;
+    }
+    .btn{
+      flex:1 1 180px;
+      border:none;
+      border-radius:16px;
+      padding:14px 16px;
+      font-size:1rem;
+      font-weight:900;
+      cursor:pointer;
+    }
+    .btn-primary{
+      background:var(--primary);
+      color:#fff;
+    }
+    .btn-primary:hover{
+      background:var(--primary-dark);
+    }
+    .btn-secondary{
+      background:#e5edf8;
+      color:#111827;
+    }
+    .result{
+      display:none;
+      margin-top:18px;
+      padding:16px;
+      background:#f8fafc;
+      border:1px solid var(--border);
+      border-radius:18px;
+    }
+    .result.show{display:block}
+    .small{
+      color:var(--muted);
+      line-height:1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <h1>Quiz SEF 2024 – Expert</h1>
+      <div class="sub">
+        Option C : <strong>20 questions tirées au hasard parmi 100</strong>, avec
+        correction immédiate après chaque réponse. Optimisé pour téléphone mobile.
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="top">
+        <div class="badge" id="scoreBadge">Score : 0</div>
+        <div class="badge" id="countBadge">Question 1 / 20</div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress" id="progressBar"></div>
+      </div>
+
+      <div class="meta" id="metaLine">Répondez puis lisez le commentaire avant de passer à la suite.</div>
+      <div class="theme" id="themeBox">Thème</div>
+      <div class="question" id="questionBox"></div>
+      <div class="answers" id="answersBox"></div>
+      <div class="feedback" id="feedbackBox"></div>
+
+      <div class="controls">
+        <button class="btn btn-secondary" id="restartBtn">Recommencer</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>Question suivante</button>
+      </div>
+
+      <div class="result" id="resultBox"></div>
+    </section>
+  </div>
+
+  <script>
+    const questionBank = [
+      // 1-10 Principes
+      {theme:"Principes", q:"En SEF 2024, l’ouverture de 1SA montre :", a:["12-14 H","13-15 H","15-17 H","18-19 H"], c:2, e:"1SA est fort : 15-17 H avec une distribution équilibrée."},
+      {theme:"Principes", q:"Une ouverture minimum en couleur commence à :", a:["10 H","11 H secs uniquement","12 H ou 11 H distribués","13 H"], c:2, e:"La table des forces donne 12 H, ou 11 H distribués."},
+      {theme:"Principes", q:"La zone dite « intermédiaire » correspond à :", a:["13-14 H","15-17 H","16-18 H","17-19 H"], c:1, e:"La zone intermédiaire est définie à 15-17 H."},
+      {theme:"Principes", q:"La zone « forte » correspond à :", a:["17-18 H","18-19 H","19-20 H","20-21 H"], c:1, e:"La table des forces associe la zone forte à 18-19 H."},
+      {theme:"Principes", q:"La zone « très forte » correspond à :", a:["19-20 H","20-21 H","21-22 H","22-23 H"], c:1, e:"La table des forces indique 20-21 H."},
+      {theme:"Principes", q:"Une main de « jeu de manche » correspond à :", a:["20-21 H","21-23 H","22-24 H","24-26 H"], c:2, e:"Le document donne 22-24 H pour la zone de manche."},
+      {theme:"Principes", q:"Le potentiel de grand chelem commence à :", a:["23+ H","24+ H","25+ H","26+ H"], c:2, e:"Le tableau indique « Grand Chelem potentiel : 25+ H »."},
+      {theme:"Principes", q:"Le Stayman sur 1SA est :", a:["2♦","2♣","2♥","3♣"], c:1, e:"Le document indique explicitement « 2♣ de Stayman »."},
+      {theme:"Principes", q:"Les Texas standards sur 1SA sont :", a:["2♣ → ♥ et 2♦ → ♠","2♦ → ♥ et 2♥ → ♠","2♥ → ♦ et 2♠ → ♣","3♣ → ♥ et 3♦ → ♠"], c:1, e:"2♦ transfère à ♥ et 2♥ transfère à ♠."},
+      {theme:"Principes", q:"Le système est annoncé comme compatible avec :", a:["uniquement la FFB","uniquement l’EBL","la FFB et l’EBL","aucune compétition officielle"], c:2, e:"Le texte précise la compatibilité FFB et EBL."},
+
+      // 11-20 1♣
+      {theme:"Ouverture 1♣", q:"L’ouverture de 1♣ montre :", a:["3+ trèfles uniquement","4+ trèfles ou une main équilibrée adaptée","toujours 5+ trèfles","une main faible"], c:1, e:"1♣ est naturelle : 4+ trèfles ou certaines mains équilibrées."},
+      {theme:"Ouverture 1♣", q:"Sur 1♣, la réponse 1♦ promet :", a:["4+ ♦ et 6+ H","5+ ♦ et 10+ H","3+ ♦ et 6-9 H","une réponse artificielle"], c:0, e:"1♦ = 4+ carreaux, 6+ H, forcing 1 ronde."},
+      {theme:"Ouverture 1♣", q:"Sur 1♣, la réponse 1♥ est :", a:["faible et non forcing","4+ cœurs, 6+ H, forcing 1 ronde","5+ cœurs, manche imposée","soutien trèfle"], c:1, e:"1♥ montre 4+ cœurs et 6+ H."},
+      {theme:"Ouverture 1♣", q:"Sur 1♣, 1♠ montre :", a:["4+ piques, 6+ H, forcing 1 ronde","5+ piques faibles","un arrêt pique pour SA","un soutien artificiel"], c:0, e:"Le tableau des réponses à 1♣ le donne explicitement."},
+      {theme:"Ouverture 1♣", q:"Sur 1♣, la réponse 1SA montre :", a:["5-7 H","7-10 H équilibrés sans couleur 4e intéressante","11-12 H invitation","13-15 H manche directe"], c:1, e:"1SA = 7-10 H, équilibrée, pas de couleur 4e intéressante."},
+      {theme:"Ouverture 1♣", q:"Sur 1♣, la réponse 2♣ montre :", a:["6-9 H et soutien trèfle 3+ constructif","10-12 H et soutien fort 4+","13-15 H équilibrés","barrage faible"], c:0, e:"2♣ = soutien trèfles 3+, constructif, avec 6-9 H."},
+      {theme:"Ouverture 1♣", q:"Sur 1♣, les réponses 2♦ / 2♥ / 2♠ montrent :", a:["6-9 H et couleur longue","8-10 H et barrage","10+ H, 5+ couleur, forcing manche","11-12 H invitation"], c:2, e:"Ces réponses sont forcing manche avec 5+ cartes et 10+ H."},
+      {theme:"Ouverture 1♣", q:"Sur 1♣, la réponse 2SA correspond à :", a:["8-9 H invitation","11-12 H équilibrés, invitation","13-15 H équilibrés","quantitative grand chelem"], c:1, e:"2SA est une invitation avec 11-12 H équilibrés."},
+      {theme:"Ouverture 1♣", q:"Sur 1♣, la réponse 3♣ montre :", a:["soutien faible de barrage","soutien fort 4+, 10-12 H, forcing 1 ronde","manche imposée","main régulière"], c:1, e:"3♣ = soutien fort 4+, forcing 1 ronde, 10-12 H."},
+      {theme:"Ouverture 1♣", q:"Sur 1♣, la réponse 3SA montre :", a:["10-12 H","11-12 H invitation","13-15 H équilibrés, manche directe","16-17 H"], c:2, e:"3SA = manche directe avec 13-15 H équilibrés."},
+
+      // 21-30 1♦
+      {theme:"Ouverture 1♦", q:"L’ouverture de 1♦ promet :", a:["3 cartes minimum","4 cartes minimum","5 cartes minimum","6 cartes minimum"], c:1, e:"Le document indique que 1♦ promet 4 cartes minimum."},
+      {theme:"Ouverture 1♦", q:"Sur 1♦, la réponse 1♥ montre :", a:["4+ cœurs et 6+ H","5+ cœurs et 10+ H","soutien carreau","barrage"], c:0, e:"1♥ = 4+ cœurs, 6+ H, forcing 1 ronde."},
+      {theme:"Ouverture 1♦", q:"Sur 1♦, la réponse 1♠ promet :", a:["4+ piques, 6+ H, forcing 1 ronde","5+ piques faibles","une main régulière","une réponse artificielle"], c:0, e:"Le tableau des réponses à 1♦ le précise."},
+      {theme:"Ouverture 1♦", q:"Sur 1♦, la réponse 1SA montre :", a:["6-9 H","7-10 H équilibrés sans majeure 4e","11-12 H invitation","13-15 H manche"], c:1, e:"1SA = 7-10 H, équilibrée, pas de majeure 4e."},
+      {theme:"Ouverture 1♦", q:"Sur 1♦, la réponse 2♣ montre :", a:["6-9 H et 3+ trèfles","10+ H et 5+ trèfles, forcing","11-12 H réguliers","enchère artificielle"], c:1, e:"2♣ = 10+ H, 5+ trèfles, forcing."},
+      {theme:"Ouverture 1♦", q:"Sur 1♦, la réponse 2♦ signifie :", a:["soutien faible 3+ carreaux avec 6-9 H","soutien fort forcing manche","5+ carreaux et 10+ H","main régulière 11-12 H"], c:0, e:"2♦ = 3+ carreaux, soutien limite basse, 6-9 H."},
+      {theme:"Ouverture 1♦", q:"Sur 1♦, 2♥ / 2♠ montrent :", a:["4 cartes seulement et 10+ H","6+ majeure, 6-9 H, constructif","barrage faible","cue-bid"], c:1, e:"Le tableau donne 6+ majeure avec 6-9 H, constructif."},
+      {theme:"Ouverture 1♦", q:"Sur 1♦, 2SA correspond à :", a:["8-9 H","10 H pile","11-12 H équilibrés, invitation","13-15 H réguliers"], c:2, e:"2SA = invitation avec 11-12 H équilibrés."},
+      {theme:"Ouverture 1♦", q:"Sur 1♦, 3♦ signifie :", a:["barrage faible","soutien fort, invitation de manche","manche imposée","quantitatif"], c:1, e:"3♦ = soutien fort, invitation de manche."},
+      {theme:"Ouverture 1♦", q:"Sur 1♦, 3SA montre :", a:["10-12 H","11-12 H","13-15 H équilibrés, manche directe","16-17 H"], c:2, e:"3SA = manche directe avec 13-15 H équilibrés."},
+
+      // 31-40 majeures
+      {theme:"Ouvertures majeures", q:"Après une ouverture majeure, le 1SA du répondant est :", a:["forcing","non forcing","un Drury","un relais artificiel"], c:1, e:"Le document précise que 1SA sur ouverture majeure est non forcing."},
+      {theme:"Ouvertures majeures", q:"Après 1♥, la réponse 1♠ montre :", a:["5+ piques et manche","4+ piques et 6+ H","un arrêt pique","un fit cœur"], c:1, e:"1♠ = 4+ piques et 6+ H, forcing 1 ronde."},
+      {theme:"Ouvertures majeures", q:"Après 1♥, 1SA montre :", a:["11-12 H","6-10 H, non forcing, sans fit direct ou main équilibrée","13-15 H équilibrés","forcing manche"], c:1, e:"Le tableau le décrit ainsi."},
+      {theme:"Ouvertures majeures", q:"Après 1♥, les réponses 2♣ / 2♦ correspondent à :", a:["6-9 H et nouvelle couleur","10+ H, 5+ couleur, forcing manche","barrage constructif","un soutien mineur"], c:1, e:"Ce sont les séquences 2/1 forcing manche."},
+      {theme:"Ouvertures majeures", q:"Après 1♥, 2♥ signifie :", a:["soutien direct, 3+ atouts, 6-9 H","soutien fort 11-12 H","soutien préemptif 4-8 H","manche certaine"], c:0, e:"2♥ = soutien direct, limite basse, avec 3+ atouts."},
+      {theme:"Ouvertures majeures", q:"Après 1♥, 2SA montre :", a:["main régulière faible","soutien 3+, 11-12 H, invitation","quantitative","relais artificiel"], c:1, e:"2SA = soutien 3+, invitation avec 11-12 H."},
+      {theme:"Ouvertures majeures", q:"Après 1♥, 3♥ est :", a:["un soutien fort forcing manche","un soutien préemptif avec 4+ atouts et 4-8 H","un essai de chelem","une enchère artificielle"], c:1, e:"3♥ = soutien préemptif, 4+ atouts, 4-8 H."},
+      {theme:"Ouvertures majeures", q:"Après 1♥, 3SA montre :", a:["11-12 H sans fit","13-15 H équilibrés avec 2-3 atouts","16-17 H réguliers","grand chelem quantitatif"], c:1, e:"3SA = 13-15 H équilibrés avec 2-3 atouts."},
+      {theme:"Ouvertures majeures", q:"Après 1♥, 4♥ est présenté comme :", a:["conventionnel","forcing manche","main d’attaque distribuée, signoff","barrage défensif adverse"], c:2, e:"Le document dit : 5+ atouts, main d’attaque, signoff."},
+      {theme:"Ouvertures majeures", q:"Un splinter après ouverture majeure montre :", a:["3 atouts minimum","soutien 4e et singleton/chicane","arrêt SA","deux As"], c:1, e:"Le splinter montre un fit 4e avec singleton/chicane."},
+
+      // 41-50 1SA
+      {theme:"1SA", q:"L’ouverture de 1SA est décrite comme :", a:["faible et artificielle","naturelle et précise","barrage","bicolore mineur"], c:1, e:"Le document la présente comme l’ouverture la plus précise du système."},
+      {theme:"1SA", q:"La réponse 2♣ sur 1SA sert à :", a:["demander les As","chercher une majeure 4e","faire un Texas vers les cœurs","montrer deux mineures"], c:1, e:"Stayman 2♣ cherche une majeure 4e chez l’ouvreur."},
+      {theme:"1SA", q:"Sur 1SA, 2♦ est :", a:["naturel","Texas vers les cœurs","transfert mineur","invitation à 2SA"], c:1, e:"2♦ est le Texas vers ♥."},
+      {theme:"1SA", q:"Sur 1SA, 2♥ est :", a:["Texas vers les piques","Stayman","naturel forcing","Gerber"], c:0, e:"2♥ est le Texas vers ♠."},
+      {theme:"1SA", q:"Sur 1SA, 2♠ → ♣ ou 2SA → ♦ correspondent à :", a:["une convention imposée","des transferts mineurs selon accord de paire","des barrages","une demande d’As"], c:1, e:"Le document les présente comme optionnels selon l’accord de la paire."},
+      {theme:"1SA", q:"Sur 1SA, 2SA est :", a:["une invitation avec 8-9 H équilibrés","un Texas mineur","une manche directe","un Stayman faible"], c:0, e:"2SA = invitation avec 8-9 H équilibrés."},
+      {theme:"1SA", q:"Sur 1SA, 3SA signifie :", a:["manche directe avec 10+ H équilibrés","quantitative","transfert mineur","fit majeur faible"], c:0, e:"3SA = manche directe avec 10+ H équilibrés."},
+      {theme:"1SA", q:"Sur 1SA, 4♣ est :", a:["un Stayman avancé","un Gerber","un Texas","un barrage mineur"], c:1, e:"4♣ Gerber = demande d’As directe."},
+      {theme:"1SA", q:"Sur 1SA, 4SA est :", a:["Blackwood classique","quantitatif, invitation au grand chelem","barrage","transfert mineur"], c:1, e:"4SA est quantitatif, invitation au grand chelem."},
+      {theme:"1SA", q:"Après 1SA – 2♣ – 2♦, le rebid 2♥ du répondant montre :", a:["une préférence","5 cœurs","un contrôle","un fit forcing"], c:1, e:"Après 2♦ (pas de majeure 4e), 2♥ montre 5 cœurs."},
+
+      // 51-60 Stayman/Texas dev
